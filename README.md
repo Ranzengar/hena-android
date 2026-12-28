@@ -1,35 +1,45 @@
-# Moonlight Android
+<div align="center">
+  <img src="branding/hene.svg" width="112" alt="Hënë logo"/>
+  <h1>Hënë</h1>
+  <p>Local-first game streaming, with visibility into every session.</p>
+  <a href="https://github.com/Ranzengar/hene/actions/workflows/ci.yml"><img src="https://github.com/Ranzengar/hene/actions/workflows/ci.yml/badge.svg" alt="Hënë CI"/></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0"/></a>
+</div>
 
-[![CI](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml)
-[![Translation Status](https://hosted.weblate.org/widgets/moonlight/-/moonlight-android/svg-badge.svg)](https://hosted.weblate.org/projects/moonlight/moonlight-android/)
+**Hënë** (Albanian for *moon*) is an independent, community-oriented fork of [Moonlight Android](https://github.com/moonlight-stream/moonlight-android). It targets Android and Android TV, including NVIDIA SHIELD. Its companion host project is [Diell](https://github.com/Ranzengar/diell) (Albanian for *sun*).
 
-[Moonlight for Android](https://moonlight-stream.org) is an open source client for NVIDIA GameStream and [Sunshine](https://github.com/LizardByte/Sunshine).
+## Status
 
-Moonlight for Android will allow you to stream your full collection of games from your Windows PC to your Android device,
-whether in your own home or over the internet.
+Early development. The streaming engine is based on upstream Moonlight; the first milestone is an independently branded build and CI. The structured telemetry listed below is a roadmap, not a released feature. No stable Hënë release is available yet.
 
-Moonlight also has a [PC client](https://github.com/moonlight-stream/moonlight-qt) and [iOS/tvOS client](https://github.com/moonlight-stream/moonlight-ios).
+## Goals
 
-You can follow development on our [Discord server](https://moonlight-stream.org/discord) and help translate Moonlight into your language on [Weblate](https://hosted.weblate.org/projects/moonlight/moonlight-android/).
+- Preserve upstream streaming compatibility and performance.
+- Export existing in-session statistics independently of the on-screen performance overlay.
+- Make diagnostics local, opt-in and useful for self-hosted monitoring, without additional network polling.
+- Record session lifecycle and distinguish network loss, decoding delays and rendering issues.
+- Keep changes small, testable and suitable for upstream contributions.
 
-## Downloads
-* [Google Play Store](https://play.google.com/store/apps/details?id=com.limelight)
-* [Amazon App Store](https://www.amazon.com/gp/product/B00JK4MFN2)
-* [F-Droid](https://f-droid.org/packages/com.limelight)
-* [APK](https://github.com/moonlight-stream/moonlight-android/releases)
+No third-party telemetry collector or cloud service is required by design. Actual performance overhead must be measured before release.
 
-## Building
-* Install Android Studio and the Android NDK
-* Run ‘git submodule update --init --recursive’ from within moonlight-android/
-* In moonlight-android/, create a file called ‘local.properties’. Add an ‘ndk.dir=’ property to the local.properties file and set it equal to your NDK directory.
-* Build the APK using Android Studio or gradle (prebuilt native dependencies are downloaded automatically by Gradle during the build)
+## Build and test
 
-## Authors
+```sh
+git clone --recurse-submodules https://github.com/Ranzengar/hene.git
+cd hene
+./gradlew :app:assembleNonRootDebug :app:lintNonRootDebug :app:testNonRootDebugUnitTest
+```
 
-* [Cameron Gutman](https://github.com/cgutman)  
-* [Diego Waxemberg](https://github.com/dwaxemberg)  
-* [Aaron Neyer](https://github.com/Aaronneyer)  
-* [Andrew Hennessy](https://github.com/yetanothername)
+Install Android Studio or the Android command-line SDK, JDK 25, Android SDK 37 and the NDK version pinned in `app/build.gradle`. Set the SDK location via `ANDROID_HOME` or `local.properties`. Native prebuilt dependencies are downloaded and hash-verified by the upstream Gradle task. On Windows use `gradlew.bat`.
 
-Moonlight is the work of students at [Case Western](http://case.edu) and was
-started as a project at [MHacks](http://mhacks.org).
+The [CI workflow](https://github.com/Ranzengar/hene/actions/workflows/ci.yml) builds and validates the non-root debug variant and retains an APK, checksums and test reports as development artifacts. Debug APKs are signed with an ephemeral runner-generated debug key, not a production key. Updates across different CI runs may require uninstalling the previous debug build; no app store is involved. The debug application ID is `io.github.ranzengar.hene.debug`; the planned release ID is `io.github.ranzengar.hene`. App data and pairing are separate from Moonlight.
+
+## Contributing
+
+Use [issues](https://github.com/Ranzengar/hene/issues) and pull requests in this fork. Reproduce problems on upstream where possible, remove sensitive data from logs and include build/device details. Keep telemetry opt-in, bounded and off the streaming critical path.
+
+## Credits and license
+
+Hënë is not affiliated with Moonlight, NVIDIA or Sunshine. Moonlight's authors include [Cameron Gutman](https://github.com/cgutman), [Diego Waxemberg](https://github.com/dwaxemberg), [Aaron Neyer](https://github.com/AaronNeyer) and [Andrew Hennessy](https://github.com/yetanothername), along with its many [contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors). Thanks to Case Western Reserve University and MHacks for the original project.
+
+Original source, history and notices are retained under the upstream [GPL-3.0 license](LICENSE.txt). See the [upstream README](https://github.com/moonlight-stream/moonlight-android/blob/master/README.md) for Moonlight downloads, community and original documentation. Hënë downloads, when released, will be published only under this repository.
