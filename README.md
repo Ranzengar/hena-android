@@ -6,7 +6,7 @@
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0"/></a>
 </div>
 
-**Hëna** (Albanian for *the moon*) is an independent, community-oriented fork of [Moonlight Android](https://github.com/moonlight-stream/moonlight-android). It targets Android and Android TV, including NVIDIA SHIELD. Its companion host project is [Dielli](https://github.com/Ranzengar/dielli) (Albanian for *the sun*).
+**Hëna** (Albanian for *the moon*) is an independent, community-oriented fork of [Moonlight Android](https://github.com/moonlight-stream/moonlight-android). It targets Android and Android TV, including NVIDIA SHIELD. The [desktop edition](https://github.com/Ranzengar/hena) is based on Moonlight Qt. Its companion host project is [Dielli](https://github.com/Ranzengar/dielli) (Albanian for *the sun*).
 
 ## Status
 

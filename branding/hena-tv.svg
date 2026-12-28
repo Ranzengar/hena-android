@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
-<rect width="320" height="180" fill="#101726"/>
-<g transform="translate(22 46) scale(.67)"><path d="M79 26 A39 39 0 1 0 102 89 A34 34 0 0 1 79 26 Z" fill="#B5C9FF"/><path d="M92 37 L96 48 L107 52 L96 56 L92 67 L88 56 L77 52 L88 48 Z" fill="#D6F8FF"/></g>
-<text x="112" y="103" font-family="DejaVu Sans,sans-serif" font-size="41" font-weight="bold" fill="#F3F6FF">Hëna</text>
-<text x="114" y="125" font-family="DejaVu Sans,sans-serif" font-size="12" fill="#B5C9FF" letter-spacing="2">GAME STREAMING</text>
+  <defs><linearGradient id="moon" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#F6FCFF"/><stop offset=".50" stop-color="#D6F2FF"/><stop offset="1" stop-color="#87C9EE"/></linearGradient></defs>
+  <rect width="320" height="180" fill="#0A1421"/>
+  <g transform="translate(14 40) scale(.8)"><path d="M100 29 A50 50 0 1 0 100 99" stroke="#1C5284" stroke-width="1.9" fill="none"/><path d="M100 29 A47 47 0 1 0 100 99" stroke="#347CB2" stroke-width="1.8" fill="none"/><path d="M100 29 A44 44 0 1 0 100 99" stroke="#6EB5E3" stroke-width="1.65" fill="none"/><path d="M100 29 A41 41 0 1 0 100 99" stroke="#A6DDF4" stroke-width="1.5" fill="none"/><path d="M100 29 A38 38 0 1 0 100 99 A35.5 35.5 0 1 1 100 29 Z" fill="url(#moon)"/></g>
+  <text x="122" y="101" font-family="DejaVu Sans,sans-serif" font-size="42" font-weight="bold" fill="#F3F6FF">Hëna</text>
+  <text x="124" y="125" font-family="DejaVu Sans,sans-serif" font-size="12" fill="#A6DDF4" letter-spacing="1.6">GAME STREAMING</text>
 </svg>
