@@ -1,4 +1,4 @@
-name: Hënë CI
+name: Hëna CI
 on:
   push:
     branches: [master, "dev/**"]
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   android:
     name: Android TV / non-root debug
-    if: github.repository == 'Ranzengar/hene'
+    if: github.repository == 'Ranzengar/hena-android'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -44,10 +44,10 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/nonRoot/debug/*.apk dist/
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-      - name: Retain Hënë preview
+      - name: Retain Hëna preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: hene-android-debug-${{ github.sha }}
+          name: hena-android-debug-${{ github.sha }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
@@ -55,7 +55,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: hene-test-reports
+          name: hena-test-reports
           path: |
             app/build/reports/
             app/build/test-results/

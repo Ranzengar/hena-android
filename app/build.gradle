@@ -157,7 +157,7 @@ android {
                 }
             }
 
-            applicationId "io.github.ranzengar.hene.root"
+            applicationId "io.github.ranzengar.hena.root"
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "true"
         }
@@ -169,7 +169,7 @@ android {
                 }
             }
 
-            applicationId "io.github.ranzengar.hene"
+            applicationId "io.github.ranzengar.hena"
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
         }
@@ -204,14 +204,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_label", "Hënë (Debug)"
-            resValue "string", "app_label_root", "Hënë (Root Debug)"
+            resValue "string", "app_label", "Hëna (Debug)"
+            resValue "string", "app_label_root", "Hëna (Root Debug)"
         }
         release {
-            // Independent Hënë application IDs prevent collisions with official Moonlight builds.
+            // Independent Hëna application IDs prevent collisions with official Moonlight builds.
             // Leave the Java namespace unchanged for JNI and native library compatibility.
-            resValue "string", "app_label", "Hënë"
-            resValue "string", "app_label_root", "Hënë (Root)"
+            resValue "string", "app_label", "Hëna"
+            resValue "string", "app_label_root", "Hëna (Root)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
