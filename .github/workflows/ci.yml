@@ -29,14 +29,13 @@ jobs:
           java-version: '25'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
-      - name: Install pinned Android SDK and NDK
+      - name: Accept Android SDK licenses
         shell: bash
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           set +o pipefail
           yes | "$sdkmanager" --licenses > /dev/null
-          set -o pipefail
-          "$sdkmanager" "platforms;android-37" "ndk;30.0.16248370"
+          # Gradle resolves the pinned SDK/NDK as in Moonlight upstream.
       - name: Build, lint and run unit tests
         run: ./gradlew --no-daemon :app:assembleNonRootDebug :app:lintNonRootDebug :app:testNonRootDebugUnitTest
       - name: Stage debug APK with checksum
