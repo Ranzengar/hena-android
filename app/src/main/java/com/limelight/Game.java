@@ -17,6 +17,7 @@ import com.limelight.binding.video.CrashListener;
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.binding.video.PerfOverlayListener;
+import com.limelight.binding.video.StreamTelemetryReporter;
 import com.limelight.nvstream.NvConnection;
 import com.limelight.nvstream.NvConnectionListener;
 import com.limelight.nvstream.StreamConfiguration;
@@ -149,6 +150,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private TextView performanceOverlayView;
 
     private MediaCodecDecoderRenderer decoderRenderer;
+    private StreamTelemetryReporter streamTelemetry;
     private boolean reportedCrash;
 
     private WifiManager.WifiLock highPerfWifiLock;
@@ -395,6 +397,18 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 willStreamHdr,
                 glPrefs.glRenderer,
                 this);
+
+        // Attach only after explicit opt-in. The consumer waits on existing renderer windows.
+        if (prefConfig.enableStreamTelemetry) {
+            try {
+                String endpoint = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                        .getString(PreferenceConfiguration.STREAM_TELEMETRY_ENDPOINT, "");
+                streamTelemetry = new StreamTelemetryReporter(getNoBackupFilesDir(), endpoint);
+                decoderRenderer.setStreamTelemetryMailbox(streamTelemetry.mailbox());
+            } catch (RuntimeException ignored) {
+                closeStreamTelemetry();
+            }
+        }
 
         // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
@@ -1061,6 +1075,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     protected void onDestroy() {
+        closeStreamTelemetry();
         super.onDestroy();
 
         if (controllerHandler != null) {
@@ -1104,6 +1119,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     protected void onStop() {
+        closeStreamTelemetry();
         super.onStop();
 
         SpinnerDialog.closeDialogs(this);
@@ -2260,7 +2276,16 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     public void stageComplete(String stage) {
     }
 
+    private void closeStreamTelemetry() {
+        if (streamTelemetry != null) {
+            if (decoderRenderer != null) decoderRenderer.setStreamTelemetryMailbox(null);
+            streamTelemetry.close();
+            streamTelemetry = null;
+        }
+    }
+
     private void stopConnection() {
+        closeStreamTelemetry();
         if (connecting || connected) {
             connecting = connected = false;
             updatePipAutoEnter();
@@ -2285,6 +2310,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void stageFailed(final String stage, final int portFlags, final int errorCode) {
+        runOnUiThread(this::closeStreamTelemetry);
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
@@ -2325,6 +2351,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionTerminated(final int errorCode) {
+        runOnUiThread(this::closeStreamTelemetry);
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portFlags = MoonBridge.getPortFlagsFromTerminationErrorCode(errorCode);
@@ -2739,3 +2766,4 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
     }
 }
+

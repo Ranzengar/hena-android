@@ -1,0 +1,12 @@
+# Optional Home Assistant receiver (preview only)
+
+This example is independent of the client. Nothing in Hëna requires Home Assistant. It is a candidate for an isolated test configuration only; it is not automatically installed.
+
+1. Enable YAML packages in your local HA test instance if not already enabled. Copy `hena_android_telemetry.yaml` into a separate package (do not overwrite existing packages or plances).
+2. Add `hena_android_telemetry_webhook` in HA's `secrets.yaml` with a unique random 32–128-character URL-safe secret. For example, generate a 64-digit hex secret using your operating system's cryptographic random generator. Never commit or disclose it.
+3. Check Home Assistant configuration before applying the package. Verify the webhook is local-only, POST-only and not publicly forwarded; do not expose it through a Cloudflare route. Do not change router settings.
+4. In Hëna Advanced settings, turn on diagnostics and paste `http://<HA-private-IPv4>:8123/api/webhook/<secret>` (substitute your actual private LAN address and secret, or use valid private-IP HTTPS). HTTP is unencrypted; choose only a trusted LAN. Do not send the URL to another service or paste it into bug reports.
+5. Test using the actual Shield session with the overlay off. Watch the sample sensor and derived measurements. Incoming reports should occur roughly every 15 seconds during active streaming; lifecycle events may occur closer together. No new HA network polling or new probe. Sensor freshness is checked locally once per minute; stale or ended measurements become unavailable.
+6. Clone this package per client using a different webhook secret, entity IDs and unique IDs. Do not reuse the sample identifiers for multiple Shields. Recorder keeps measurement history according to your existing HA retention settings. For Gaming Center, point the test dashboard at these sensors only after validating the received data.
+
+Replay guard: reject malformed, wrong-source, unknown event, stale clock, duplicate or out-of-order same-session reports. A newer start/sample can replace a prior session, and an end event only applies to the current session. A secret local-only webhook is not a cryptographic signature; an endpoint holder can forge data. Do not use it to trigger consequential control, security or device actions. Metrics are bounded and null/unavailable when invalid, never fabricated. The receiver contains no automatic commands, no polling, no public exposure and no changes to existing production entities.

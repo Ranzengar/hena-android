@@ -264,6 +264,18 @@
             android:summary="@string/summary_enable_perf_overlay"
             android:defaultValue="false"/>
         <CheckBoxPreference
+            android:key="checkbox_stream_telemetry"
+            android:title="@string/title_stream_telemetry"
+            android:summary="@string/summary_stream_telemetry"
+            android:defaultValue="false"/>
+        <EditTextPreference
+            android:key="stream_telemetry_endpoint"
+            android:title="@string/title_stream_telemetry_endpoint"
+            android:summary="@string/summary_stream_telemetry_endpoint"
+            android:dialogMessage="@string/dialog_stream_telemetry_endpoint"
+            android:dependency="checkbox_stream_telemetry"
+            android:defaultValue=""/>
+        <CheckBoxPreference
             android:key="checkbox_enable_post_stream_toast"
             android:title="@string/title_enable_post_stream_toast"
             android:summary="@string/summary_enable_post_stream_toast"
@@ -285,3 +297,4 @@
             url="https://moonlight-stream.org/privacy.html"/>
     </PreferenceCategory-->
 </PreferenceScreen>
+

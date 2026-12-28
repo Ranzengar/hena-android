@@ -73,6 +73,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private String glRenderer;
     private boolean foreground = true;
     private PerfOverlayListener perfListener;
+    // Disabled unless an explicitly opted-in, session-owned consumer attaches.
+    private volatile StreamTelemetryMailbox streamTelemetryMailbox;
+
+    public void setStreamTelemetryMailbox(StreamTelemetryMailbox mailbox) {
+        streamTelemetryMailbox = mailbox;
+    }
+
 
     private static final int CR_MAX_TRIES = 10;
     private static final int CR_RECOVERY_TYPE_NONE = 0;
@@ -1453,6 +1460,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         // Flip stats windows roughly every second
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
+            StreamTelemetryMailbox telemetry = streamTelemetryMailbox;
+            long telemetryRttInfo = -1;
+            if (telemetry != null) {
+                // Capture the existing one-second window, not the overlay's overlapping windows.
+                // No I/O, timer, or application callback from the decoder thread.
+                telemetryRttInfo = MoonBridge.getEstimatedRttInfo();
+                VideoStats stats = activeWindowVideoStats;
+                long endUptimeMs = SystemClock.uptimeMillis();
+                if (stats.measurementStartTimestamp > 0 && endUptimeMs > stats.measurementStartTimestamp) {
+                    telemetry.offer(new StreamTelemetryWindow(
+                            stats.measurementStartTimestamp, endUptimeMs,
+                            initialWidth, initialHeight, videoFormat, prefs.bitrate,
+                            stats.totalFrames, stats.totalFramesReceived, stats.totalFramesRendered,
+                            stats.framesLost, stats.frameLossEvents, stats.decoderTimeMs, stats.totalTimeMs,
+                            stats.minHostProcessingLatency, stats.maxHostProcessingLatency,
+                            stats.totalHostProcessingLatency, stats.framesWithHostProcessingLatency,
+                            telemetryRttInfo));
+                }
+            }
+
             if (prefs.enablePerfOverlay) {
                 VideoStats lastTwo = new VideoStats();
                 lastTwo.add(lastWindowVideoStats);
@@ -1471,7 +1498,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 }
 
                 float decodeTimeMs = (float)lastTwo.decoderTimeMs / lastTwo.totalFramesReceived;
-                long rttInfo = MoonBridge.getEstimatedRttInfo();
+                long rttInfo = telemetry != null ? telemetryRttInfo : MoonBridge.getEstimatedRttInfo();
                 StringBuilder sb = new StringBuilder();
                 sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps)).append('\n');
                 sb.append(context.getString(R.string.perf_overlay_decoder, decoder)).append('\n');
@@ -1878,3 +1905,4 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 }
+

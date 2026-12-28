@@ -27,6 +27,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Structured stream diagnostics tests
+        shell: bash
+        run: |
+          mkdir -p build/telemetry-test
+          javac --release 17 -d build/telemetry-test \
+            app/src/main/java/com/limelight/binding/video/StreamTelemetry{Window,Mailbox,Aggregate,Endpoint,Reporter}.java \
+            tests/telemetry/StreamTelemetryTest.java
+          java -cp build/telemetry-test com.limelight.binding.video.StreamTelemetryTest
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
       - name: Accept Android SDK licenses
@@ -61,3 +69,4 @@ jobs:
             app/build/test-results/
           if-no-files-found: ignore
           retention-days: 7
+

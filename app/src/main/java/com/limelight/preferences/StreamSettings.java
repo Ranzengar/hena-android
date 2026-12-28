@@ -12,6 +12,7 @@ import android.app.Activity;
 import android.os.Handler;
 import android.os.Vibrator;
 import android.preference.CheckBoxPreference;
+import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
@@ -31,6 +32,7 @@ import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.binding.video.StreamTelemetryEndpoint;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.UiHelper;
 
@@ -276,6 +278,20 @@ public class StreamSettings extends Activity {
 
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
+
+            EditTextPreference telemetryEndpoint = (EditTextPreference) findPreference(
+                    PreferenceConfiguration.STREAM_TELEMETRY_ENDPOINT);
+            telemetryEndpoint.getEditText().setInputType(
+                    android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            telemetryEndpoint.getEditText().setSingleLine(true);
+            telemetryEndpoint.setOnPreferenceChangeListener((preference, newValue) -> {
+                if (!StreamTelemetryEndpoint.valid(String.valueOf(newValue))) {
+                    android.widget.Toast.makeText(getActivity(), R.string.telemetry_invalid_endpoint,
+                            android.widget.Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return true;
+            });
 
             // hide on-screen controls category on non touch screen devices
             if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
@@ -670,3 +686,4 @@ public class StreamSettings extends Activity {
         }
     }
 }
+

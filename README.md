@@ -10,7 +10,11 @@
 
 ## Status
 
-Early development. The streaming engine is based on upstream Moonlight; the first milestone is an independently branded build and CI. The structured telemetry listed below is a roadmap, not a released feature. No stable Hëna release is available yet.
+Early development. The streaming engine is based on upstream Moonlight; the first milestone is an independently branded build and CI. Structured telemetry is in experimental development; it is not a released feature. No stable Hëna release is available yet.
+
+## Experimental diagnostics (development)
+
+The pre-alpha native telemetry implementation is described in [Stream diagnostics](docs/stream-telemetry.md). It is opt-in, independent of the overlay, and consumes existing renderer statistics without an additional polling timer. See the [optional Home Assistant receiver](examples/home-assistant/README.md). Hardware validation and release qualification are still required.
 
 ## Goals
 
@@ -43,3 +47,4 @@ Use [issues](https://github.com/Ranzengar/hena-android/issues) and pull requests
 Hëna is not affiliated with Moonlight, NVIDIA or Sunshine. Moonlight's authors include [Cameron Gutman](https://github.com/cgutman), [Diego Waxemberg](https://github.com/dwaxemberg), [Aaron Neyer](https://github.com/AaronNeyer) and [Andrew Hennessy](https://github.com/yetanothername), along with its many [contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors). Thanks to Case Western Reserve University and MHacks for the original project.
 
 Original source, history and notices are retained under the upstream [GPL-3.0 license](LICENSE.txt). See the [upstream README](https://github.com/moonlight-stream/moonlight-android/blob/master/README.md) for Moonlight downloads, community and original documentation. Hëna downloads, when released, will be published only under this repository.
+

@@ -1,0 +1,270 @@
+# Preview only. One independent package per client; replace names/IDs for each.
+template:
+  - triggers:
+      - trigger: webhook
+        webhook_id: !secret hena_android_telemetry_webhook
+        local_only: true
+        allowed_methods: [POST]
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set j = trigger.json if trigger.json is defined and trigger.json is mapping else {} %}
+          {% set event = j.get('event') %}
+          {% set id = j.get('session_id') %}
+          {% set seq = j.get('sequence') %}
+          {% set t = j.get('observed_at_ms') %}
+          {% set old_id = state_attr('sensor.hena_android_last_event','session_id') %}
+          {% set old_event = state_attr('sensor.hena_android_last_event','event') %}
+          {% set old_seq = state_attr('sensor.hena_android_last_event','sequence') | int(0) %}
+          {% set old_t = state_attr('sensor.hena_android_last_event','observed_at_ms') | int(0) %}
+          {{ j.get('schema') == 'game-stream.telemetry.v1' and j.get('source') == 'hena-android'
+             and event in ['start','sample','end'] and id is string
+             and id | regex_match('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+             and seq is integer and 0 < seq <= 2147483647
+             and t is integer and 0 < t <= 9007199254740991
+             and -120000 <= as_timestamp(now()) * 1000 - t <= 120000
+             and ((id == old_id and old_event != 'end' and event != 'start' and seq > old_seq and t >= old_t)
+                  or (id != old_id and event in ['start','sample'] and t > old_t))
+             and (event != 'sample' or (j.get('metrics') is mapping
+                  and j.get('covered_ms') is integer and j.get('span_ms') is integer
+                  and 0 < j.get('covered_ms') <= j.get('span_ms') <= 86400000)) }}
+    sensor:
+      - name: Hena Android Last Event
+        unique_id: hena_android_diagnostics_v1_last_event
+        default_entity_id: sensor.hena_android_last_event
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+        attributes:
+          event: "{{ trigger.json.event }}"
+          session_id: "{{ trigger.json.session_id }}"
+          sequence: "{{ trigger.json.sequence }}"
+          observed_at_ms: "{{ trigger.json.observed_at_ms }}"
+          overwritten_windows: >-
+            {% set v = trigger.json.get('overwritten_windows') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          rejected_windows: >-
+            {% set v = trigger.json.get('rejected_windows') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          failed_pushes: >-
+            {% set v = trigger.json.get('failed_pushes') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          covered_ms: >-
+            {% set v = trigger.json.get('covered_ms') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          span_ms: >-
+            {% set v = trigger.json.get('span_ms') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          windows: >-
+            {% set v = trigger.json.get('windows') %}
+            {{ v if v is integer and 0 <= v <= 2147483647 else none }}
+          received_fps: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('received_fps') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 1000 else none }}
+          rendered_fps: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('rendered_fps') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 1000 else none }}
+          network_loss_pct: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('network_loss_pct') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 100 else none }}
+          decoder_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('decoder_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          host_processing_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('host_processing_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          rtt_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('rtt_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          rtt_variance_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('rtt_variance_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          worst_window_loss_pct: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('worst_window_loss_pct') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 100 else none }}
+          worst_window_decoder_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('worst_window_decoder_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          min_window_rendered_fps: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('min_window_rendered_fps') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 1000 else none }}
+          max_window_rtt_ms: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('max_window_rtt_ms') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000 else none }}
+          configured_bitrate_kbps: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('configured_bitrate_kbps') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 0 <= v <= 10000000 else none }}
+          width: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('width') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 1 <= v <= 16384 else none }}
+          height: >-
+            {% set m = trigger.json.get('metrics') if trigger.json.get('metrics') is mapping else {} %}
+            {% set v = m.get('height') %}
+            {{ v if trigger.json.event == 'sample' and v is number and v is not boolean and 1 <= v <= 16384 else none }}
+  - sensor:
+      - name: Hena Android Received FPS
+        unique_id: hena_android_diagnostics_v1_received_fps
+        default_entity_id: sensor.hena_android_received_fps
+        unit_of_measurement: "fps"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','received_fps') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','received_fps') }}"
+      - name: Hena Android Rendered FPS
+        unique_id: hena_android_diagnostics_v1_rendered_fps
+        default_entity_id: sensor.hena_android_rendered_fps
+        unit_of_measurement: "fps"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','rendered_fps') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','rendered_fps') }}"
+      - name: Hena Android Network frame loss
+        unique_id: hena_android_diagnostics_v1_network_loss_pct
+        default_entity_id: sensor.hena_android_network_loss_pct
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','network_loss_pct') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','network_loss_pct') }}"
+      - name: Hena Android Decode time
+        unique_id: hena_android_diagnostics_v1_decoder_ms
+        default_entity_id: sensor.hena_android_decoder_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','decoder_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','decoder_ms') }}"
+      - name: Hena Android Host processing time
+        unique_id: hena_android_diagnostics_v1_host_processing_ms
+        default_entity_id: sensor.hena_android_host_processing_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','host_processing_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','host_processing_ms') }}"
+      - name: Hena Android RTT
+        unique_id: hena_android_diagnostics_v1_rtt_ms
+        default_entity_id: sensor.hena_android_rtt_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','rtt_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','rtt_ms') }}"
+      - name: Hena Android RTT variance
+        unique_id: hena_android_diagnostics_v1_rtt_variance_ms
+        default_entity_id: sensor.hena_android_rtt_variance_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','rtt_variance_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','rtt_variance_ms') }}"
+      - name: Hena Android Worst window loss
+        unique_id: hena_android_diagnostics_v1_worst_window_loss_pct
+        default_entity_id: sensor.hena_android_worst_window_loss_pct
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','worst_window_loss_pct') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','worst_window_loss_pct') }}"
+      - name: Hena Android Worst window decode time
+        unique_id: hena_android_diagnostics_v1_worst_window_decoder_ms
+        default_entity_id: sensor.hena_android_worst_window_decoder_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','worst_window_decoder_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','worst_window_decoder_ms') }}"
+      - name: Hena Android Minimum window rendered FPS
+        unique_id: hena_android_diagnostics_v1_min_window_rendered_fps
+        default_entity_id: sensor.hena_android_min_window_rendered_fps
+        unit_of_measurement: "fps"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','min_window_rendered_fps') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','min_window_rendered_fps') }}"
+      - name: Hena Android Maximum window RTT
+        unique_id: hena_android_diagnostics_v1_max_window_rtt_ms
+        default_entity_id: sensor.hena_android_max_window_rtt_ms
+        unit_of_measurement: "ms"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','max_window_rtt_ms') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','max_window_rtt_ms') }}"
+      - name: Hena Android Configured bitrate
+        unique_id: hena_android_diagnostics_v1_configured_bitrate_kbps
+        default_entity_id: sensor.hena_android_configured_bitrate_kbps
+        unit_of_measurement: "kbit/s"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','configured_bitrate_kbps') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','configured_bitrate_kbps') }}"
+      - name: Hena Android Video width
+        unique_id: hena_android_diagnostics_v1_width
+        default_entity_id: sensor.hena_android_width
+        unit_of_measurement: "px"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','width') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','width') }}"
+      - name: Hena Android Video height
+        unique_id: hena_android_diagnostics_v1_height
+        default_entity_id: sensor.hena_android_height
+        unit_of_measurement: "px"
+        state_class: measurement
+        availability: >-
+          {% set last = as_timestamp(states('sensor.hena_android_last_event'), 0) %}
+          {{ state_attr('sensor.hena_android_last_event','event') == 'sample'
+             and 0 <= as_timestamp(now()) - last <= 45
+             and state_attr('sensor.hena_android_last_event','height') is number }}
+        state: "{{ state_attr('sensor.hena_android_last_event','height') }}"
